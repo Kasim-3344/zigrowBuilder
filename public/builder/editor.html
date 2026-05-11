@@ -478,6 +478,105 @@
       }
     }
 
+    /* === Edit Skeleton Status Card === */
+    .zg-sk-status-card {
+      text-align: center;
+      padding: 28px 24px 16px;
+      margin: 0 auto 12px;
+      /* cap width so text stays readable on large desktops */
+      max-width: 560px;
+      width: 100%;
+      box-sizing: border-box;
+      /* hidden by default; shown only in edit mode via JS */
+      display: none;
+    }
+
+    .zg-sk-title {
+      font-size: 19px;
+      font-weight: 650;
+      color: #1a1a1a;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+      transition: opacity 0.28s ease;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .zg-sk-subtitle {
+      font-size: 14px;
+      color: #6b7280;
+      margin: 0 0 4px;
+      line-height: 1.55;
+      transition: opacity 0.28s ease;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .zg-sk-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .zg-sk-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 22px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: background 0.18s ease, opacity 0.18s ease;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    .zg-sk-btn-retry {
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    .zg-sk-btn-retry:hover {
+      background: #333;
+    }
+
+    .zg-sk-btn-dashboard {
+      background: transparent;
+      border: 1px solid #d1d5db;
+      color: #374151;
+    }
+
+    .zg-sk-btn-dashboard:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    /* Responsive: mobile */
+    @media (max-width: 640px) {
+      .zg-sk-status-card {
+        padding: 20px 12px 12px;
+      }
+
+      .zg-sk-title {
+        font-size: 16px;
+      }
+
+      .zg-sk-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .zg-sk-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+    }
+    /* === / Edit Skeleton Status Card === */
+
     /*  CSS responsible for skeleton loader for "Edit Template" - End  */
     /* dark editor top bar height adjust: if different, change inset top above */
 
@@ -1136,6 +1235,22 @@
             <div class="loading-overlay">
 
               <div class="loader-colorful"></div>
+
+              <!-- ZG New Mode Loader Text — shown only in mode=new via JS. Edit mode is unaffected. -->
+              <!-- style="display:none;opacity:0" is CRITICAL: hides the wrapper at HTML parse time, before
+                   the late <style> block (~line 8563) is applied by the browser. Without this inline style
+                   the element renders visibly with inherited/default styles for ~1 frame — the weak-text flash.
+                   JS removes display:none (sets flex) after DOMContentLoaded, at which point all CSS is loaded. -->
+              <div id="zg-nm-loader-text" class="zg-nm-loader-text" aria-live="polite" aria-atomic="true" style="display:none;opacity:0;">
+                <p id="zg-nm-loader-title" class="zg-nm-loader-title">Preparing your builder…</p>
+                <p id="zg-nm-loader-subtitle" class="zg-nm-loader-subtitle">Please wait while we set up your design.</p>
+                <!-- style="display:none" is intentional: hides buttons at parse time before the late <style> block is applied, preventing a first-render flash -->
+                <div id="zg-nm-loader-actions" class="zg-nm-loader-actions" style="display:none">
+                  <button class="zg-nm-loader-btn zg-nm-loader-btn-retry" onclick="location.reload()">Retry</button>
+                  <a class="zg-nm-loader-btn zg-nm-loader-btn-dashboard" href="https://dashboard.zigrow.com/user">Back to Dashboard</a>
+                </div>
+              </div>
+              <!-- /ZG New Mode Loader Text -->
             </div>
 
             <svg xmlns="http://www.w3.org/2000/svg" version="1.1">
@@ -2902,6 +3017,22 @@
           <input type="color" id="icon-settings-color-input" class="icon-settings-color-input" />
         </div>
 
+            <!-- Hover color -->
+<div class="vvv-field vvv-icon-field">
+  <span class="vvv-icon-label">Hover color</span>
+  <button
+    id="icon-settings-hover-color-swatch"
+    type="button"
+    class="icon-settings-color-swatch"
+    aria-label="Pick icon hover color"
+  ></button>
+  <input
+    type="color"
+    id="icon-settings-hover-color-input"
+    class="icon-settings-color-input"
+  />
+</div>
+
         <!-- Change size -->
         <div class="vvv-field vvv-icon-field">
           <span class="vvv-icon-label">Change size</span>
@@ -2917,14 +3048,39 @@
             </button>
           </div>
         </div>
-        <!--  Social media URL -->
-        <div id="icon-settings-link-row" class="vvv-field vvv-icon-field" style="flex-direction: column; align-items: flex-start;">
-          <span class="vvv-icon-label">Social media URL</span>
 
-          <input id="icon-settings-link-input" type="text" class="form-control" placeholder="https://www.linkedin.com/yourpage" autocomplete="off" spellcheck="false" />
 
-          <small class="text-muted">Paste your full account url here.</small>
-        </div>
+        <!-- Social media URL / WhatsApp number -->
+<div id="icon-settings-link-row" class="vvv-field vvv-icon-field vvv-icon-link-field">
+  <span id="icon-settings-link-label" class="vvv-icon-label">Social media URL</span>
+
+  <!-- Normal icon link field -->
+  <div id="icon-settings-url-row" class="vvv-icon-link-control">
+    <input id="icon-settings-link-input" type="text" class="form-control" placeholder="https://www.linkedin.com/yourpage" autocomplete="off" spellcheck="false" />
+    <small id="icon-settings-link-help" class="text-muted">Paste your full account URL here.</small>
+  </div>
+
+  <!-- WhatsApp-friendly field -->
+  <div id="icon-settings-whatsapp-row" class="vvv-icon-whatsapp-control" style="display: none;">
+    <div class="vvv-whatsapp-input-group">
+      <select id="icon-settings-whatsapp-country" class="form-select" aria-label="WhatsApp country code">
+        <option value="91">🇮🇳 +91 India</option>
+        <option value="1">🇺🇸 +1 United States</option>
+        <option value="44">🇬🇧 +44 United Kingdom</option>
+        <option value="971">🇦🇪 +971 UAE</option>
+        <option value="61">🇦🇺 +61 Australia</option>
+        <!-- <option value="65">🇸🇬 +65 Singapore</option>
+        <option value="49">🇩🇪 +49 Germany</option>
+        <option value="33">🇫🇷 +33 France</option>
+        <option value="81">🇯🇵 +81 Japan</option> -->
+      </select>
+
+      <input id="icon-settings-whatsapp-number" type="tel" class="form-control" placeholder="9876543210" autocomplete="off" inputmode="numeric" />
+    </div>
+
+    <small class="text-muted">Enter the WhatsApp number. We will create the chat link automatically.</small>
+  </div>
+</div>
       </div>
 
       <div class="vvv-icon-modal__footer">
@@ -3800,6 +3956,15 @@
   <!--HTML responsible for skeleton loader for "Edit Template" - Start -->
   <!-- === EDIT MODE SKELETON OVERLAY === -->
   <div id="edit-skeleton" aria-hidden="true">
+    <!-- Edit skeleton status card — template-specific loading info -->
+    <div id="zg-sk-status" class="zg-sk-status-card" aria-live="polite" aria-atomic="true">
+      <p id="zg-sk-title" class="zg-sk-title">Loading your saved template...</p>
+      <p id="zg-sk-subtitle" class="zg-sk-subtitle">We are preparing your saved website design.</p>
+      <div id="zg-sk-actions" class="zg-sk-actions" style="display:none;">
+        <button class="zg-sk-btn zg-sk-btn-retry" onclick="location.reload()">Retry</button>
+        <a class="zg-sk-btn zg-sk-btn-dashboard" href="https://dashboard.zigrow.com/user">Back to Dashboard</a>
+      </div>
+    </div>
     <div class="sk-hero sk-bar"></div>
     <div>
       <span class="sk-pill sk-bar"></span>
@@ -4268,6 +4433,29 @@
       }
     }, 3000);
 
+    // === Edit Skeleton Text Journey ===
+    let _skTimerSlow = null;
+    let _skTimerStuck = null;
+
+    function _setSkeletonText(title, subtitle, showActions) {
+      const titleEl = document.getElementById("zg-sk-title");
+      const subEl   = document.getElementById("zg-sk-subtitle");
+      const actEl   = document.getElementById("zg-sk-actions");
+      if (titleEl && subEl) {
+        titleEl.style.opacity = "0";
+        subEl.style.opacity   = "0";
+        setTimeout(function () {
+          titleEl.textContent   = title;
+          subEl.textContent     = subtitle;
+          titleEl.style.opacity = "1";
+          subEl.style.opacity   = "1";
+        }, 260);
+      }
+      if (actEl) {
+        actEl.style.display = showActions ? "flex" : "none";
+      }
+    }
+
     function showSkeleton() {
       const el = document.getElementById("edit-skeleton");
       if (el) el.style.display = "block";
@@ -4275,15 +4463,66 @@
       if (topPanel) {
         topPanel.classList.add("topbar-skeleton-loader");
       }
+
+      // Status card + text journey: only for edit mode (saved template loading)
+      const _skParams = new URLSearchParams(location.search);
+      const _statusCard = document.getElementById("zg-sk-status");
+      if (_skParams.get("mode") !== "edit") {
+        if (_statusCard) _statusCard.style.display = "none";
+        return;
+      }
+      if (_statusCard) _statusCard.style.display = "block";
+
+      // Reset to initial text state
+      _setSkeletonText(
+        "Loading your saved template...",
+        "We are preparing your saved website design.",
+        false
+      );
+
+      // Determine timing: QA fast mode uses shorter delays
+      const _isQaFast = _skParams.get("zg_loader_fast") === "1";
+      const _slowMs   = _isQaFast ? 2000  : 7000;
+      const _stuckMs  = _isQaFast ? 5000  : 18000;
+
+      clearTimeout(_skTimerSlow);
+      clearTimeout(_skTimerStuck);
+
+      _skTimerSlow = setTimeout(function () {
+        _setSkeletonText(
+          "Still loading your template...",
+          "Large saved templates, images, or multiple pages can take a little longer.",
+          false
+        );
+      }, _slowMs);
+
+      _skTimerStuck = setTimeout(function () {
+        _setSkeletonText(
+          "Your template is taking longer than expected.",
+          "Something may be delaying the saved template load. Please retry, or go back to your dashboard.",
+          true
+        );
+      }, _stuckMs);
     }
 
     function hideSkeleton() {
+      if (window._zgSkHoldQa) return; // TEMP QA ONLY — suppresses hide during QA test
       const el = document.getElementById("edit-skeleton");
       if (el) el.style.display = "none";
       const topPanel = document.getElementById("top-panel");
       if (topPanel) {
         topPanel.classList.remove("topbar-skeleton-loader");
       }
+
+      // Clear text journey timers, hide status card and actions
+      clearTimeout(_skTimerSlow);
+      clearTimeout(_skTimerStuck);
+      _skTimerSlow  = null;
+      _skTimerStuck = null;
+      const actEl = document.getElementById("zg-sk-actions");
+      if (actEl) actEl.style.display = "none";
+      const statusCard = document.getElementById("zg-sk-status");
+      if (statusCard) statusCard.style.display = "none";
     }
 
     function showBuilderError({
@@ -4443,14 +4682,42 @@
       const withTimeout = (p, ms) =>
         Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
       // Order matters: CSS → Fonts → Images → layout quiet
-      await withTimeout(waitForStyles(doc), opts.timeoutMs);
-      await withTimeout(
-        waitForFonts(doc),
-        Math.max(1500, Math.floor(opts.timeoutMs / 2))
-      );
-      await withTimeout(waitForImages(doc), opts.timeoutMs);
+      // await withTimeout(waitForStyles(doc), opts.timeoutMs);
+      // await withTimeout(
+      //   waitForFonts(doc),
+      //   Math.max(1500, Math.floor(opts.timeoutMs / 2))
+      // );
+      // await withTimeout(waitForImages(doc), opts.timeoutMs);
+
+       // Run CSS, fonts, and images in parallel — a single slow external resource
+      // no longer blocks the entire pipeline. Only idle-layout runs after (needs DOM quiet).
+      await Promise.all([
+        withTimeout(waitForStyles(doc), opts.timeoutMs),
+        withTimeout(waitForFonts(doc), Math.max(1500, Math.floor(opts.timeoutMs / 2))),
+        withTimeout(waitForImages(doc), opts.timeoutMs),
+      ]);
       await withTimeout(waitForIdleLayout(doc, 300), 3000); // cap idle-layout wait at 3s
     }
+
+    /* TEMP QA ONLY: remove after edit skeleton loader testing is finalized */
+    (function () {
+      var _qaParams = new URLSearchParams(location.search);
+      if (
+        _qaParams.get("zg_loader_test") === "edit" &&
+        _qaParams.get("zg_loader_hold") === "1"
+      ) {
+        window._zgSkHoldQa = true;
+        document.addEventListener("DOMContentLoaded", function () {
+          showSkeleton();
+          // console.log(
+          //   "[ZG QA] Edit skeleton test mode active." +
+          //   " hideSkeleton suppressed. zg_loader_fast=" +
+          //   _qaParams.get("zg_loader_fast")
+          // );
+        }, { once: true });
+      }
+    })();
+    /* END TEMP QA ONLY */
   </script>
   <!-- Script responsible for skeleton loader for "Edit Template" - Ends -->
 
@@ -5024,14 +5291,39 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
               try {
                 showSkeleton();
 
-                const res = await fetch(
-                  `/template/ai-load?user_id=${encodeURIComponent(aiUserIdNorm)}`, {
-                    credentials: "include",
-                    headers: {
-                      Accept: "text/html"
+                // const res = await fetch(
+                //   `/template/ai-load?user_id=${encodeURIComponent(aiUserIdNorm)}`, {
+                //     credentials: "include",
+                //     headers: {
+                //       Accept: "text/html"
+                //     }
+                //   }
+                // );
+
+                 const _aiAbort = new AbortController();
+                // 12s: backend times out at 10s then sends a 503; 2s buffer for network travel.
+                const _aiAbortTimer = setTimeout(() => _aiAbort.abort(), 12000);
+                let res;
+                try {
+                  res = await fetch(
+                    `/template/ai-load?user_id=${encodeURIComponent(aiUserIdNorm)}`, {
+                      credentials: "include",
+                      signal: _aiAbort.signal,
+                      headers: {
+                        Accept: "text/html"
+                      }
                     }
+                  );
+                } catch (fetchErr) {
+                  clearTimeout(_aiAbortTimer);
+                  if (fetchErr.name === 'AbortError') {
+                    handleTemplateServerError(504, 'The request timed out loading the AI template. Please check your connection and try again.');
+                  } else {
+                    handleTemplateServerError(0, fetchErr.message || 'Network error loading AI template.');
                   }
-                );
+                  return;
+                }
+                clearTimeout(_aiAbortTimer);
 
                 // if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 if (!res.ok) {
@@ -5065,6 +5357,9 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
                   await waitForFinalRender(doc, {
                     timeoutMs: 10000
                   });
+                }
+                if (doc && typeof window.zigrowPinEmptyPageUI === 'function') {
+                  window.zigrowPinEmptyPageUI(doc);
                 }
 
                 // Fix: when sections are added into the AI iframe, root-relative paths
@@ -5140,14 +5435,43 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
                 // use canonical template name for backend lookup
                 const tName = canonicalTemplateName;
 
-                const res = await fetch(
-                  `/template/load?template_name=${encodeURIComponent(tName)}`, {
-                    credentials: "include",
-                    headers: {
-                      Accept: "text/html, application/json"
-                    },
+                // const res = await fetch(
+                //   `/template/load?template_name=${encodeURIComponent(tName)}`, {
+                //     credentials: "include",
+                //     headers: {
+                //       Accept: "text/html, application/json"
+                //     },
+                //   }
+                // );
+
+                 const _editAbort = new AbortController();
+                // 20s: skeleton shows "stuck" warning at 18s; 2s lets user read it before
+                // the abort fires and the error overlay takes over.
+                const _editAbortTimer = setTimeout(() => _editAbort.abort(), 20000);
+                let res;
+                try {
+                  res = await fetch(
+                    `/template/load?template_name=${encodeURIComponent(tName)}`, {
+                      credentials: "include",
+                      signal: _editAbort.signal,
+                      headers: {
+                        Accept: "text/html, application/json"
+                      },
+                    }
+                  );
+                } catch (fetchErr) {
+                  clearTimeout(_editAbortTimer);
+                  if (fetchErr.name === 'AbortError') {
+                    handleTemplateServerError(504, 'The request timed out. Your template may be large or your connection may be slow. Please try again.');
+                  } else {
+                    handleTemplateServerError(0, fetchErr.message || 'Network error loading template.');
                   }
-                );
+                  window.__zigrowOnce.editLoad = false; // allow retry on next page load
+                  return;
+                }
+                clearTimeout(_editAbortTimer);
+
+
                 // if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 if (!res.ok) {
                   const status = res.status;
@@ -5219,6 +5543,9 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
                     timeoutMs: 10000
                   });
                 }
+                if (doc && typeof window.zigrowPinEmptyPageUI === 'function') {
+                  window.zigrowPinEmptyPageUI(doc);
+                }
                 // Edit template loaded successfully — confirm builder entry
                 // (already set above; kept as a no-op sentinel comment)
 
@@ -5231,6 +5558,10 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
                 // if you still throw "HTTP 401" style errors anywhere, extract status
                 const m = /HTTP\s+(\d+)/i.exec(msg);
                 const status = err?.status || (m ? Number(m[1]) : 500);
+                
+                // Reset the once-guard so a page reload (Retry button) will re-enter
+                // the edit-load pipeline instead of silently skipping it.
+                window.__zigrowOnce.editLoad = false;
 
                 handleTemplateServerError(status, msg);
               } finally {
@@ -5508,6 +5839,10 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
           if (Vvveb.SectionList) Vvveb.SectionList.loadSections();
           if (Vvveb.TreeList) Vvveb.TreeList.loadComponents();
           if (Vvveb.StyleManager) Vvveb.StyleManager.init();
+
+          if (iframeDoc && typeof window.zigrowPinEmptyPageUI === 'function') {
+            window.zigrowPinEmptyPageUI(iframeDoc);
+          }
 
           // Notify listeners that iframe content has been replaced (page switch)
           // This allows preview link interception to re-attach to the new document
@@ -6976,7 +7311,7 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
   <!-- Amit had added this to make top navbar responsive of the builder -->
 
   <!-- Jayanti Codes for scroll stuck issue on select actions -->
-  <script>
+   <script>
     document.addEventListener("DOMContentLoaded", function() {
       const iframe = document.getElementById("iframe1");
       if (!iframe) return;
@@ -6990,7 +7325,6 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         document.getElementById("ai-writer-menu"),
         document.getElementById("ai-prompt-panel"),
         document.getElementById("ai-quick-panel"),
-        document.getElementById("section-edit-options"),
         document.getElementById("wysiwyg-editor"),
       ].filter(Boolean);
 
@@ -7012,9 +7346,6 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         restoreTimers.set(el, t);
       }
 
-
-
-
       function canScroll(el, deltaY) {
         if (!el) return false;
         const style = getComputedStyle(el);
@@ -7027,16 +7358,19 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         }
       }
 
-      function findScrollable(target, deltaY, boundary) {
-        let el = target;
-        while (el && el !== boundary) {
-          if (canScroll(el, deltaY)) return el;
-          el = el.parentElement;
-        }
-        return null;
-      }
+     function findScrollable(target, deltaY, boundary) {
+  let el = target;
 
-        function isAiArea (target){
+  while (el) {
+    if (canScroll(el, deltaY)) return el;
+    if (el === boundary) break;
+    el = el.parentElement;
+  }
+
+  return null;
+}
+
+      function isAiArea (target){
         return !!target.closest("#ai-writer-menu, #ai-prompt-panel, #ai-quick-panel");
       }
 
@@ -7044,18 +7378,21 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         panel.addEventListener("wheel", function(e) {
           if (e.ctrlKey) return;
 
-           if(panel.id === "wysiwyg-editor" && isAiArea(e.target)){
+          if(panel.id === "wysiwyg-editor" && isAiArea(e.target)){
              // allow natural scroll in AI panels even when editor is hovered
              return;
           }
 
-          const scrollable = findScrollable(e.target, e.deltaY, panel);
-          if (scrollable) {
-            return;
-          }
+       const scrollable = findScrollable(e.target, e.deltaY, panel);
+if (scrollable) {
+  return;
+}
 
-          e.preventDefault();
-          e.stopPropagation();
+if (panel.id === "global-style-panel") {
+  e.preventDefault();
+  e.stopPropagation();
+  return;
+}
 
           const iframeWin = win();
           if (!iframeWin) return;
@@ -7066,12 +7403,16 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
             behavior: "auto",
           });
 
-        
-          if(panel.id !== "wysiwyg-editor"){
 
-            
-            temporarilyPassThrough(panel);
-          }
+          const passThroughAllowed = [
+              "select-actions",
+  "section-edit-pencil",
+  "section-replace-btn",
+  "add-section-btn"
+          ]
+         if (passThroughAllowed.includes(panel.id)){
+          temporarilyPassThrough(panel)
+         }
 
           try {
             iframeWin.focus();
@@ -7286,10 +7627,131 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
       ""
     );
 
+    // remove the builder-only placeholder section (never saved / published)
+    html = html.replace(
+      /<section[^>]*\bdata-builder-only\s*=\s*["']true["'][^>]*>[\s\S]*?<\/section>/gi,
+      ""
+    );
+
     return html;
   }
 </script>
   <!-- Jayanti code ends here for Aos runtime -->
+
+  <!-- ── Empty-page: force existing Add Section UI visible on blank new pages ──
+       No new design. Uses #section-edit-options + #add-section-btn as-is.
+       Runs only when main[data-zigrow-role="content-root"] has only the
+       builder-only placeholder section and no real content.
+  ──────────────────────────────────────────────────────────────────────────── -->
+  <script>
+  (function () {
+    'use strict';
+
+    window.zigrowPinEmptyPageUI = function (doc) {
+      if (!doc) return;
+
+      // Only activate for blank pages with the builder-only placeholder
+      var placeholder = doc.querySelector(
+        'main[data-zigrow-role="content-root"] > section[data-builder-only="true"]'
+      );
+      if (!placeholder) return;
+
+      var seo    = document.getElementById('section-edit-options');
+      var addBtn = document.getElementById('add-section-btn');
+      if (!seo || !addBtn) return;
+
+      // Reduce placeholder to a slim target (reduces blank-space feel)
+      var pinStyle = doc.createElement('style');
+      pinStyle.id = 'zg-ep-pin-style';
+      pinStyle.textContent =
+        'section[data-builder-only="true"]{' +
+        'min-height:52px!important;height:52px!important;' +
+        'background:transparent!important;}';
+      (doc.head || doc.body).appendChild(pinStyle);
+
+      var stopped = false;
+      var rafId   = null;
+
+      // rAF loop: keeps #section-edit-options positioned over the placeholder
+      // (same formula the builder uses in highlightMove) so it stays visible
+      // even when the user's mouse is not hovering it.
+      function pin() {
+        if (stopped) return;
+        if (!placeholder.isConnected) { stop(); return; }
+
+        var bd         = window.Vvveb && window.Vvveb.Builder;
+        var scrollTop  = (bd && bd.frameDoc) ? (bd.frameDoc.scrollTop  || 0) : 0;
+        var scrollLeft = (bd && bd.frameDoc) ? (bd.frameDoc.scrollLeft || 0) : 0;
+        var r          = placeholder.getBoundingClientRect();
+
+        // Mirror exactly what builder's highlightMove does for section-edit-options
+        seo.setAttribute('style',
+          'top:'    + (r.top    - scrollTop)  + 'px;' +
+          'left:'   + (r.left   - scrollLeft) + 'px;' +
+          'width:'  + r.width  + 'px;'        +
+          'height:' + r.height + 'px;'        +
+          'display:block;'                    +
+          'outline:2px solid var(--bs-primary);' +
+          'outline-offset:2px;'
+        );
+        addBtn.style.display = 'inline-flex';
+        addBtn.classList.add('d-flex');
+        addBtn.classList.remove('d-none');
+
+        rafId = requestAnimationFrame(pin);
+      }
+
+      // Capturing click on add-section-btn: fire a synthetic mousemove on the
+      // placeholder first so builder.js sets hoveredSection = placeholder,
+      // making addSectionElement = placeholder when the click handler runs.
+      function onBtnClick() {
+        if (!placeholder.isConnected) return;
+        var fw = window.FrameWindow;
+        if (!fw) return;
+        var r = placeholder.getBoundingClientRect();
+        placeholder.dispatchEvent(new fw.MouseEvent('mousemove', {
+          bubbles: true, cancelable: true, view: fw,
+          clientX: Math.round(r.left + r.width / 2),
+          clientY: Math.round(r.top  + r.height / 2)
+        }));
+      }
+      addBtn.addEventListener('click', onBtnClick, true);
+
+      function stop() {
+        if (stopped) return;
+        stopped = true;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        addBtn.removeEventListener('click', onBtnClick, true);
+        // Return control of #section-edit-options to the builder
+        seo.removeAttribute('style');
+        var st = doc.getElementById('zg-ep-pin-style');
+        if (st) st.remove();
+        obs.disconnect();
+      }
+
+      // Stop as soon as a real section is inserted inside <main>
+      var contentRoot = placeholder.parentNode;
+      var obs = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var nodes = mutations[i].addedNodes;
+          for (var j = 0; j < nodes.length; j++) {
+            var n = nodes[j];
+            if (n.nodeType === 1 && n !== placeholder &&
+                (!n.getAttribute || n.getAttribute('data-builder-only') !== 'true')) {
+              stop(); return;
+            }
+          }
+        }
+        if (!placeholder.isConnected) stop();
+      });
+      obs.observe(contentRoot, { childList: true });
+
+      // Start
+      rafId = requestAnimationFrame(pin);
+    };
+
+  }());
+  </script>
 
   <script>
     const usedEl = document.getElementById("credit-used-builder");
@@ -7861,7 +8323,7 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
     .zpm-steps {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+       gap: 10px;
       padding: 12px 30px;
       border-top: 1px solid #d9d6ff;
       border-bottom: 1px solid #d9d6ff;
@@ -7871,13 +8333,13 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
     .zpm-step-card {
       position: relative;
       display: grid;
-      grid-template-columns: 36px minmax(0, 1fr);
+     grid-template-columns: 36px minmax(0, 1fr);
       gap: 10px;
       align-items: center;
       min-height: 70px;
       padding: 12px 16px;
       border: 1px solid #d9d6ff;
-      border-radius: 16px;
+       border-radius: 16px;
       background: #faf9ff;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
@@ -7894,8 +8356,8 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
       z-index: 1;
     }
 
-   .zpm-step-number {
-      width: 32px;
+    .zpm-step-number {
+     width: 32px;
       height: 32px;
       border-radius: 999px;
       background: #333333;
@@ -7908,7 +8370,7 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
       line-height: 1;
     }
 
-      .zpm-step-card h5 {
+    .zpm-step-card h5 {
       margin: 0 0 3px;
       color: #333333;
       font-size: 14px;
@@ -8261,8 +8723,8 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         max-height: calc(100vh - 36px);
       }
 
-        .zpm-steps {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+      .zpm-steps {
+         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
         padding: 10px 24px;
       }
@@ -8271,11 +8733,11 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         min-height: 64px;
         padding: 10px 12px;
       }
+
       .zpm-step-card:not(:last-child)::after {
         font-size: 24px;
         right: -12px;
       }
-
 
       .zpm-tabs {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -8325,11 +8787,12 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         gap: 8px;
         grid-template-columns: 1fr;
       }
-
-      .zpm-step-card:not(:last-child)::after {
+      
+        .zpm-step-card:not(:last-child)::after {
         display: none;
       }
 
+      
       .zpm-step-card {
         min-height: auto;
         grid-template-columns: 32px 1fr;
@@ -8499,6 +8962,147 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         font-size: 32px;
       }
     }
+
+    /* ===================================================================
+       ZG New Mode Loader Text — Scoped to mode=new only (shown via JS).
+       Edit mode, #edit-skeleton, and all other loaders are NOT affected.
+       =================================================================== */
+
+    /* display:none + opacity:0 here are a CSS-layer fallback/complement.
+       The primary flash-prevention is the inline style="display:none;opacity:0"
+       on the element itself (applied at HTML parse time, before this stylesheet).
+       JS sets display:flex after DOMContentLoaded (all CSS loaded), flushes
+       layout with offsetWidth, then adds zg-nm-animating to fade in.
+       animation-fill-mode:forwards keeps opacity:1 after the animation ends. */
+    .zg-nm-loader-text {
+      display: none;
+      opacity: 0;
+      will-change: opacity, transform;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 32px;
+      padding: 0 24px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .zg-nm-loader-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1c1b3a;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
+    }
+
+    /* Brand-accent underline — visually ties the title to the colorful spinner */
+    .zg-nm-loader-title::after {
+      content: '';
+      display: block;
+      margin: 9px auto 0;
+      width: 36px;
+      height: 3px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #ad46ff 0%, #f6339a 50%, #2b7fff 100%);
+    }
+
+    .zg-nm-loader-subtitle {
+      margin: 14px 0 0 0;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: #374151;
+      line-height: 1.7;
+    }
+
+    /* Stuck-state action buttons — CSS default ensures they are never visible
+       on first render, even before JS initialises. */
+    .zg-nm-loader-actions {
+      display: none;
+      gap: 10px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .zg-nm-loader-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      border: none;
+      line-height: 1;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .zg-nm-loader-btn-retry {
+      background: #7c3aed;
+      color: #fff;
+    }
+
+    .zg-nm-loader-btn-retry:hover {
+      background: #6d28d9;
+      box-shadow: 0 2px 12px rgba(124, 58, 237, 0.4);
+      color: #fff;
+    }
+
+    .zg-nm-loader-btn-dashboard {
+      background: transparent;
+      color: #7c3aed;
+      border: 1.5px solid #7c3aed;
+    }
+
+    .zg-nm-loader-btn-dashboard:hover {
+      background: rgba(124, 58, 237, 0.06);
+      border-color: #6d28d9;
+      color: #6d28d9;
+    }
+
+    /* Smooth fade-up animation — initial display and message transitions.
+       forwards fill-mode keeps the text visible after the animation completes.
+       Removing the class drops opacity back to the CSS base (0) for a clean
+       message-change cross-fade. */
+    @keyframes zg-nm-fadein {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .zg-nm-loader-text.zg-nm-animating {
+      animation: zg-nm-fadein 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (max-width: 480px) {
+      .zg-nm-loader-text {
+        max-width: 300px;
+        padding: 0 16px;
+      }
+
+      .zg-nm-loader-title {
+        font-size: 1.0625rem;
+      }
+
+      .zg-nm-loader-subtitle {
+        font-size: 0.875rem;
+      }
+
+      .zg-nm-loader-btn {
+        padding: 9px 16px;
+        font-size: 0.8125rem;
+      }
+    }
+    /* === /ZG New Mode Loader Text === */
   </style>
 
   <script>
@@ -9055,7 +9659,7 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
         proxy.style.left = iframeRect.left + rect.left + "px";
         proxy.style.width = rect.width + "px";
         proxy.style.height = rect.height + "px";
-        console.log("running amit");
+        // console.log("running amit");
 
         return proxy;
       };
@@ -9298,6 +9902,176 @@ ${baseHref ? `<base href="${baseHref}">` : ""}
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+  <!-- ===================================================================
+       ZG New Mode Loader Text — text journey below the colorful spinner.
+       Scope: mode=new only. Edit mode and all other flows are untouched.
+
+       QA TESTING (fast journey + hold):
+         mode=new&zg_loader_test=initial&zg_loader_fast=1&zg_loader_hold=1
+
+       TEMP QA ONLY: remove this <script> block after loader UI testing is
+       finalized. The HTML/CSS above is safe to keep (opacity:0 display:none).
+       =================================================================== -->
+  <script>
+  (function () {
+    'use strict';
+
+    // ── Guard: only activate for mode=new ────────────────────────────
+    var _zgP    = new URLSearchParams(window.location.search);
+    var _zgMode = _zgP.get('mode') || 'new';
+    if (_zgMode !== 'new') return;
+
+    // TEMP QA ONLY: remove after loader UI testing is finalized.
+    // _zgQA:   enables fast message timing (zg_loader_test=initial & zg_loader_fast=1)
+    // _zgHold: also keeps the loader pinned open (+ zg_loader_hold=1)
+    // Normal users are completely unaffected — these flags default to false.
+    var _zgQA   = (_zgP.get('zg_loader_test') === 'initial' && _zgP.get('zg_loader_fast') === '1');
+    var _zgHold = _zgQA && (_zgP.get('zg_loader_hold') === '1');
+    // END TEMP QA ONLY
+
+    // ── Timing (ms): normal vs QA fast mode ──────────────────────────
+    var DELAY_SLOW  = _zgQA ?  2000 : 8000;   // initial → slow
+    var DELAY_STUCK = _zgQA ?  5000 : 20000;  // initial → stuck (cumulative)
+
+    // ── Message copy ─────────────────────────────────────────────────
+    var _zgMessages = {
+      initial: {
+        title:    'Preparing your builder…',
+        subtitle: 'Please wait while we set up your design.'
+      },
+      slow: {
+        title:    'Still loading your design…',
+        subtitle: 'Large templates, images, or a slow network can take a little longer.'
+      },
+      stuck: {
+        title:    'The builder is taking longer than expected.',
+        subtitle: 'Something may be blocking the template from loading. Please retry, or go back to your dashboard.'
+      }
+    };
+
+    // ── State ─────────────────────────────────────────────────────────
+    var _zgTextEl    = null;
+    var _zgTitleEl   = null;
+    var _zgSubEl     = null;
+    var _zgActionsEl = null;
+    var _zgTimers    = [];
+
+    // ── Helpers ───────────────────────────────────────────────────────
+    function _zgLoaderVisible() {
+      var builderEl = document.getElementById('vvveb-builder');
+      var msgEl     = document.querySelector('.loading-message');
+      return !!(
+        builderEl && builderEl.classList.contains('loading') &&
+        msgEl     && msgEl.classList.contains('active')
+      );
+    }
+
+    // Restart the animation cleanly.
+    // CSS base is opacity:0, so removing the class makes the element instantly
+    // invisible. The void flush commits the removal, then the class re-add
+    // starts the animation from opacity:0 — no visible flash between messages.
+    function _zgAnimate() {
+      if (!_zgTextEl) return;
+      _zgTextEl.classList.remove('zg-nm-animating');
+      void _zgTextEl.offsetWidth; // commit class removal to layout engine
+      _zgTextEl.classList.add('zg-nm-animating');
+    }
+
+    function _zgSetMessage(key, showActions) {
+      // In normal mode skip if the loader has already been hidden
+      if (!_zgHold && !_zgLoaderVisible()) return;
+      var msg = _zgMessages[key];
+      if (!msg) return;
+      // Update content BEFORE re-animating so text changes happen while
+      // the element is opacity:0 (no visible jump or layout shift).
+      _zgTitleEl.textContent = msg.title;
+      _zgSubEl.textContent   = msg.subtitle;
+      if (_zgActionsEl) {
+        _zgActionsEl.style.display = showActions ? 'flex' : 'none';
+      }
+      _zgAnimate();
+    }
+
+    function _zgCancelTimers() {
+      _zgTimers.forEach(function (id) { clearTimeout(id); });
+      _zgTimers = [];
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────
+    function _zgInit() {
+      _zgTextEl    = document.getElementById('zg-nm-loader-text');
+      _zgTitleEl   = document.getElementById('zg-nm-loader-title');
+      _zgSubEl     = document.getElementById('zg-nm-loader-subtitle');
+      _zgActionsEl = document.getElementById('zg-nm-loader-actions');
+
+      if (!_zgTextEl) return;
+
+      // Belt-and-suspenders: ensure actions are hidden from the very first frame
+      // (CSS already sets display:none, this guards against any override)
+      if (_zgActionsEl) _zgActionsEl.style.display = 'none';
+
+      // Reveal the container. CSS opacity:0 keeps it invisible until the animation
+      // starts — the first painted frame of the element is always at opacity:0.
+      // void flush commits display:flex before the animation class is added,
+      // so the animation always starts from the correct invisible state.
+      _zgTextEl.style.display = 'flex';
+      void _zgTextEl.offsetWidth;
+      _zgTextEl.classList.add('zg-nm-animating');
+
+      // ── Schedule message journey ──────────────────────────────────
+      _zgTimers.push(setTimeout(function () {
+        _zgSetMessage('slow', false);
+      }, DELAY_SLOW));
+
+      _zgTimers.push(setTimeout(function () {
+        _zgSetMessage('stuck', true);
+      }, DELAY_STUCK));
+
+      // ── Normal mode: cancel timers when loader hides ───────────────
+      if (!_zgHold) {
+        var _zgBuilderEl = document.getElementById('vvveb-builder');
+        var _zgMsgEl     = document.querySelector('.loading-message');
+        var _zgObs = new MutationObserver(function () {
+          if (!_zgLoaderVisible()) {
+            _zgCancelTimers();
+            _zgObs.disconnect();
+          }
+        });
+        if (_zgBuilderEl) _zgObs.observe(_zgBuilderEl, { attributes: true, attributeFilter: ['class'] });
+        if (_zgMsgEl)     _zgObs.observe(_zgMsgEl,     { attributes: true, attributeFilter: ['class'] });
+      }
+
+      // TEMP QA ONLY: remove after loader UI testing is finalized.
+      // Pins the loader open so all three message states can be reviewed.
+      // Activated by: mode=new&zg_loader_test=initial&zg_loader_fast=1&zg_loader_hold=1
+      if (_zgHold) {
+        var _zgQaBuilderEl = document.getElementById('vvveb-builder');
+        var _zgQaMsgEl     = document.querySelector('.loading-message');
+        var _zgQaObs = new MutationObserver(function (mutations) {
+          mutations.forEach(function (m) {
+            if (m.attributeName !== 'class') return;
+            var el = m.target;
+            if (el === _zgQaBuilderEl && !el.classList.contains('loading')) {
+              el.classList.add('loading');
+            }
+            if (el === _zgQaMsgEl && !el.classList.contains('active')) {
+              el.classList.add('active');
+            }
+          });
+        });
+        if (_zgQaBuilderEl) _zgQaObs.observe(_zgQaBuilderEl, { attributes: true, attributeFilter: ['class'] });
+        if (_zgQaMsgEl)     _zgQaObs.observe(_zgQaMsgEl,     { attributes: true, attributeFilter: ['class'] });
+        // Safety net: auto-release the hold after all stages complete
+        setTimeout(function () { _zgQaObs.disconnect(); }, DELAY_STUCK + 8000);
+      }
+      // END TEMP QA ONLY
+    }
+
+    document.addEventListener('DOMContentLoaded', _zgInit);
+  }());
+  </script>
+
 </body>
 
 </html>
